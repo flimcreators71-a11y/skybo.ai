@@ -1,0 +1,6 @@
+{
+  "name": "Skybo",
+  "description": "Free AI chat workspace with three modes: Skybo 1.0, Skybo 2.0, and Skybo 3.0.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
