@@ -1,0 +1,207 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'photoURL', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
+        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 500))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSite(data) {
+      return data.keys().hasAll([
+          'ownerId',
+          'brandName',
+          'heroKicker',
+          'heroHeadlineLine1',
+          'heroHeadlineLine2',
+          'heroSubheadline',
+          'heroCtaLabel',
+          'taglineText',
+          'mode1Title',
+          'mode1Desc',
+          'mode2Title',
+          'mode2Desc',
+          'mode3Title',
+          'mode3Desc',
+          'footerNote',
+          'surfaceTone',
+          'isPublished',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'brandName',
+          'heroKicker',
+          'heroHeadlineLine1',
+          'heroHeadlineLine2',
+          'heroSubheadline',
+          'heroCtaLabel',
+          'taglineText',
+          'mode1Title',
+          'mode1Desc',
+          'mode2Title',
+          'mode2Desc',
+          'mode3Title',
+          'mode3Desc',
+          'footerNote',
+          'surfaceTone',
+          'isPublished',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.brandName is string && data.brandName.size() >= 1 && data.brandName.size() <= 40
+        && data.heroKicker is string && data.heroKicker.size() >= 1 && data.heroKicker.size() <= 120
+        && data.heroHeadlineLine1 is string && data.heroHeadlineLine1.size() >= 1 && data.heroHeadlineLine1.size() <= 80
+        && data.heroHeadlineLine2 is string && data.heroHeadlineLine2.size() >= 1 && data.heroHeadlineLine2.size() <= 80
+        && data.heroSubheadline is string && data.heroSubheadline.size() >= 1 && data.heroSubheadline.size() <= 280
+        && data.heroCtaLabel is string && data.heroCtaLabel.size() >= 1 && data.heroCtaLabel.size() <= 48
+        && data.taglineText is string && data.taglineText.size() >= 10 && data.taglineText.size() <= 220
+        && data.mode1Title is string && data.mode1Title.size() >= 1 && data.mode1Title.size() <= 40
+        && data.mode1Desc is string && data.mode1Desc.size() >= 1 && data.mode1Desc.size() <= 240
+        && data.mode2Title is string && data.mode2Title.size() >= 1 && data.mode2Title.size() <= 40
+        && data.mode2Desc is string && data.mode2Desc.size() >= 1 && data.mode2Desc.size() <= 240
+        && data.mode3Title is string && data.mode3Title.size() >= 1 && data.mode3Title.size() <= 40
+        && data.mode3Desc is string && data.mode3Desc.size() >= 1 && data.mode3Desc.size() <= 240
+        && data.footerNote is string && data.footerNote.size() >= 1 && data.footerNote.size() <= 120
+        && data.surfaceTone in ['obsidian', 'graphite', 'warm']
+        && data.isPublished is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidChatMessage(data) {
+      return data.keys().hasAll(['ownerId', 'role', 'text', 'mode', 'createdAt'])
+        && data.keys().hasOnly(['ownerId', 'role', 'text', 'mode', 'createdAt'])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.role in ['user', 'model']
+        && data.text is string && data.text.size() >= 1 && data.text.size() <= 16000
+        && data.mode in ['1.0', '2.0', '3.0']
+        && data.createdAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow list: if false;
+      allow create: if isEmailVerified()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidUserProfile(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isEmailVerified()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'photoURL', 'updatedAt']);
+      allow delete: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+
+      match /messages/{messageId} {
+        allow get: if isSignedIn()
+          && isValidId(userId)
+          && isValidId(messageId)
+          && request.auth.uid == userId
+          && (resource == null || existing().ownerId == request.auth.uid);
+        allow list: if isSignedIn()
+          && isValidId(userId)
+          && request.auth.uid == userId
+          && resource.data.ownerId == request.auth.uid;
+        allow create: if isEmailVerified()
+          && isValidId(userId)
+          && isValidId(messageId)
+          && request.auth.uid == userId
+          && isValidChatMessage(incoming())
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if false;
+        allow delete: if isSignedIn()
+          && isValidId(userId)
+          && isValidId(messageId)
+          && request.auth.uid == userId
+          && (resource == null || existing().ownerId == request.auth.uid);
+      }
+    }
+
+    match /sites/{siteId} {
+      allow get: if isValidId(siteId)
+        && (
+          (isSignedIn() && request.auth.uid == siteId)
+          || resource == null
+          || existing().isPublished == true
+          || (isSignedIn() && existing().ownerId == request.auth.uid)
+        );
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isEmailVerified()
+        && isValidId(siteId)
+        && siteId == request.auth.uid
+        && isValidSite(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isEmailVerified()
+        && isValidId(siteId)
+        && isValidSite(incoming())
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'brandName',
+          'heroKicker',
+          'heroHeadlineLine1',
+          'heroHeadlineLine2',
+          'heroSubheadline',
+          'heroCtaLabel',
+          'taglineText',
+          'mode1Title',
+          'mode1Desc',
+          'mode2Title',
+          'mode2Desc',
+          'mode3Title',
+          'mode3Desc',
+          'footerNote',
+          'surfaceTone',
+          'isPublished',
+          'updatedAt'
+        ]);
+      allow delete: if isSignedIn()
+        && isValidId(siteId)
+        && existing().ownerId == request.auth.uid;
+    }
+  }
+}

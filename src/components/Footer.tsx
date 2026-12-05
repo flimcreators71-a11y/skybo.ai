@@ -2,11 +2,13 @@ import { SkyboLogo } from './SkyboLogo';
 import { LegalDocType } from './LegalModal';
 
 interface FooterProps {
+  brandName: string;
+  footerNote: string;
   onOpenLegal: (doc: LegalDocType) => void;
   onStartChat: () => void;
 }
 
-export function Footer({ onOpenLegal, onStartChat }: FooterProps) {
+export function Footer({ brandName, footerNote, onOpenLegal, onStartChat }: FooterProps) {
   return (
     <footer className="py-12 px-6">
       <div className="max-w-[1100px] mx-auto">
@@ -14,8 +16,8 @@ export function Footer({ onOpenLegal, onStartChat }: FooterProps) {
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="flex items-center gap-3">
             <SkyboLogo className="w-5 h-5 text-white" />
-            <span className="body-2 text-white">Skybo</span>
-            <span className="caption-2 text-[#9B9B9B]">· Free AI chat workspace</span>
+            <span className="body-2 text-white">{brandName}</span>
+            <span className="caption-2 text-[#9B9B9B]">· {footerNote}</span>
           </div>
 
           <div className="flex flex-wrap items-center gap-6 caption-2 text-[#9B9B9B]">
@@ -31,6 +33,9 @@ export function Footer({ onOpenLegal, onStartChat }: FooterProps) {
             </a>
             <a href="#faq" className="hover:text-white transition-colors duration-200">
               FAQ
+            </a>
+            <a href="#founders" className="hover:text-white transition-colors duration-200">
+              Founders
             </a>
             <button
               type="button"

@@ -1,5 +1,19 @@
 export type SkyboModeId = '1.0' | '2.0' | '3.0';
 
+export type WorkspaceTab = 'chats' | 'projects' | 'code' | 'artifacts' | 'website' | 'founders' | 'settings';
+
+export type ColorMode = 'light' | 'dark' | 'system';
+export type ChatThemeId = 'sky-blue' | 'ocean' | 'minimal';
+export type FontStyle = 'default' | 'system' | 'mono';
+export type ResponseFont = 'match' | 'serif' | 'mono';
+export type VoicePreset = 'buttery' | 'airy' | 'mellow' | 'glassy' | 'rounded';
+export type SpeechSpeed = 'slow' | 'normal' | 'fast';
+
+export interface WebSource {
+  title: string;
+  uri: string;
+}
+
 export interface SkyboModeSpec {
   id: SkyboModeId;
   name: string;
@@ -13,21 +27,101 @@ export interface SkyboModeSpec {
 
 export interface ChatMessage {
   id: string;
+  threadId?: string;
   role: 'user' | 'model';
   text: string;
   mode: SkyboModeId;
   createdAt: number;
   latencyMs?: number;
+  ttftMs?: number;
+  sources?: WebSource[];
+  usedGoogleSearch?: boolean;
+  searchFallback?: boolean;
   isError?: boolean;
 }
+
+export interface ChatThread {
+  id: string;
+  title: string;
+  mode: SkyboModeId;
+  projectId?: string;
+  updatedAt: number;
+  messages: ChatMessage[];
+}
+
+export interface SkyboProject {
+  id: string;
+  name: string;
+  description: string;
+  instructions: string;
+  updatedAt: number;
+}
+
+export interface SkyboArtifact {
+  id: string;
+  title: string;
+  kind: 'html' | 'code' | 'markdown';
+  content: string;
+  updatedAt: number;
+}
+
+export interface SkyboSettings {
+  fullName: string;
+  nickname: string;
+  customInstructions: string;
+  notifyReplies: boolean;
+  notifyUpdates: boolean;
+  breakReminders: boolean;
+  quietHours: boolean;
+  alwaysShareNewChat: boolean;
+  enableArtifacts: boolean;
+  enableCodeExecution: boolean;
+  alwaysConnectGoogleSearch: boolean;
+  rememberContext: boolean;
+  voicePreset: VoicePreset;
+  voiceLanguage: string;
+  speechSpeed: SpeechSpeed;
+  dictationLanguage: string;
+  defaultTab: 'chats' | 'projects' | 'artifacts';
+  hapticFeedback: boolean;
+  colorMode: ColorMode;
+  chatTheme: ChatThemeId;
+  fontStyle: FontStyle;
+  responseFont: ResponseFont;
+}
+
+export const DEFAULT_SKYBO_SETTINGS: SkyboSettings = {
+  fullName: '',
+  nickname: '',
+  customInstructions: '',
+  notifyReplies: true,
+  notifyUpdates: false,
+  breakReminders: false,
+  quietHours: false,
+  alwaysShareNewChat: false,
+  enableArtifacts: true,
+  enableCodeExecution: true,
+  alwaysConnectGoogleSearch: true,
+  rememberContext: true,
+  voicePreset: 'buttery',
+  voiceLanguage: 'en-IN',
+  speechSpeed: 'normal',
+  dictationLanguage: 'auto',
+  defaultTab: 'chats',
+  hapticFeedback: true,
+  colorMode: 'dark',
+  chatTheme: 'sky-blue',
+  fontStyle: 'default',
+  responseFont: 'match',
+};
 
 export const SKYBO_MODES: SkyboModeSpec[] = [
   {
     id: '1.0',
     name: 'Skybo 1.0',
     label: 'Fast',
-    speedNote: 'Low latency',
-    summary: 'Built for instant replies, short outlines, catchy titles, and quick facts without filler.',
+    speedNote: 'Fast latency · Instant replies',
+    summary: 'Built for sub second replies, short outlines, catchy titles, and quick facts without filler.',
     bestFor: 'Video titles, quick definitions, social captions, and grammar checks',
     samplePrompt: 'Give me three YouTube titles for a video about editing faster on a laptop.',
     sampleOutput:
@@ -37,8 +131,8 @@ export const SKYBO_MODES: SkyboModeSpec[] = [
     id: '2.0',
     name: 'Skybo 2.0',
     label: 'Balanced',
-    speedNote: 'Everyday clarity',
-    summary: 'Balances response speed with structured explanations, clear steps, and helpful examples.',
+    speedNote: 'Fast latency · Everyday clarity',
+    summary: 'Pairs fast response speed with structured explanations, clear steps, and helpful examples.',
     bestFor: 'Study guides, email rewrites, creator scripts, and everyday code',
     samplePrompt: 'Explain how async and await work in JavaScript with a short example.',
     sampleOutput:
@@ -48,8 +142,8 @@ export const SKYBO_MODES: SkyboModeSpec[] = [
     id: '3.0',
     name: 'Skybo 3.0',
     label: 'Deep',
-    speedNote: 'Step by step depth',
-    summary: 'Applies extended reasoning for multi file architecture, debugging, math proofs, and full plans.',
+    speedNote: 'Fast latency · Step by step depth',
+    summary: 'Applies fast step by step reasoning for multi file architecture, debugging, math proofs, and full plans.',
     bestFor: 'System architecture, deep debugging, full video scripts, and study breakdowns',
     samplePrompt: 'Design a clean rate limiter strategy for a free public API with low memory use.',
     sampleOutput:
@@ -59,9 +153,9 @@ export const SKYBO_MODES: SkyboModeSpec[] = [
 
 export const STARTER_PROMPTS: { label: string; mode: SkyboModeId; prompt: string }[] = [
   {
-    label: 'Write three video titles',
+    label: 'Live news & facts',
     mode: '1.0',
-    prompt: 'Write three clear, high retention YouTube titles for a tutorial on color grading travel footage.',
+    prompt: 'What are the top technology stories today with sources?',
   },
   {
     label: 'Explain a concept clearly',
@@ -69,12 +163,12 @@ export const STARTER_PROMPTS: { label: string; mode: SkyboModeId; prompt: string
     prompt: 'Explain how HTTP caching works in plain language with practical header examples.',
   },
   {
-    label: 'Plan a full study roadmap',
+    label: 'Build a custom component',
     mode: '3.0',
-    prompt: 'Build a four week study plan to learn TypeScript and React from scratch with daily practice tasks.',
+    prompt: 'Create a single file responsive HTML and CSS pricing comparison card in dark mode.',
   },
   {
-    label: 'Review a code snippet',
+    label: 'Solve any coding problem',
     mode: '3.0',
     prompt: 'Show me how to debounce a search input cleanly in React without extra libraries and explain edge cases.',
   },

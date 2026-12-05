@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { SkyboLogo } from './SkyboLogo';
 
 interface NavbarProps {
+  brandName: string;
   activeSection: string;
   onStartChat: () => void;
   onNavigateHome: () => void;
@@ -12,9 +13,10 @@ const NAV_LINKS = [
   { id: 'how', label: 'How it works' },
   { id: 'modes', label: 'Modes' },
   { id: 'faq', label: 'FAQ' },
+  { id: 'founders', label: 'Founders' },
 ];
 
-export function Navbar({ activeSection, onStartChat, onNavigateHome }: NavbarProps) {
+export function Navbar({ brandName, activeSection, onStartChat, onNavigateHome }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
@@ -60,7 +62,7 @@ export function Navbar({ activeSection, onStartChat, onNavigateHome }: NavbarPro
             className="flex items-center gap-2 px-2 py-1 rounded-lg text-white whitespace-nowrap shrink-0 transition-opacity duration-300 skybo-ease hover:opacity-80"
           >
             <SkyboLogo className="w-5 h-5 text-white shrink-0" />
-            <span className="title-3 font-semibold tracking-tight">Skybo</span>
+            <span className="title-3 font-semibold tracking-tight">{brandName}</span>
           </a>
 
           {/* Zone 2: Concise single-line text links */}

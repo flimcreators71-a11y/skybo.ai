@@ -1,9 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
-const TAGLINE_WORDS =
-  'Great AI should stay fast, clear, and free for everyone who builds.'.split(' ');
+interface TaglineRevealSectionProps {
+  taglineText: string;
+}
 
-export function TaglineRevealSection() {
+export function TaglineRevealSection({ taglineText }: TaglineRevealSectionProps) {
+  const words = useMemo(
+    () => taglineText.trim().split(/\s+/).filter(Boolean),
+    [taglineText]
+  );
+
   const sectionRef = useRef<HTMLElement | null>(null);
   const [activeCount, setActiveCount] = useState(0);
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -12,7 +18,7 @@ export function TaglineRevealSection() {
     const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     if (mediaQuery.matches) {
       setReducedMotion(true);
-      setActiveCount(TAGLINE_WORDS.length);
+      setActiveCount(words.length);
       return;
     }
 
@@ -29,9 +35,9 @@ export function TaglineRevealSection() {
       const endLine = vh * 0.35;
       const rawProgress = (startLine - rect.top) / (startLine - endLine);
       const clamped = Math.max(0, Math.min(1, rawProgress));
-      const nextCount = Math.round(clamped * TAGLINE_WORDS.length);
+      const nextCount = Math.round(clamped * words.length);
 
-      setActiveCount((prev) => (nextCount > prev ? nextCount : nextCount));
+      setActiveCount(nextCount);
     };
 
     const onScroll = () => {
@@ -49,7 +55,7 @@ export function TaglineRevealSection() {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
     };
-  }, []);
+  }, [words.length]);
 
   return (
     <section
@@ -59,7 +65,7 @@ export function TaglineRevealSection() {
     >
       <div className="max-w-[680px] mx-auto text-center">
         <p className="heading-2 leading-tight">
-          {TAGLINE_WORDS.map((word, index) => {
+          {words.map((word, index) => {
             const isActive = reducedMotion || index < activeCount;
             return (
               <span

@@ -1,17 +1,30 @@
 import { useState } from 'react';
 import { ArrowRight } from '@phosphor-icons/react';
 import { SKYBO_MODES, SkyboModeId } from '../types/skybo';
+import { SiteConfig } from '../types/siteConfig';
 import { RevealSection } from './RevealSection';
 
 interface ModesSectionProps {
   activeMode: SkyboModeId;
   onSelectMode: (mode: SkyboModeId) => void;
+  siteConfig: SiteConfig;
 }
 
-export function ModesSection({ activeMode, onSelectMode }: ModesSectionProps) {
+export function ModesSection({ activeMode, onSelectMode, siteConfig }: ModesSectionProps) {
   const [previewMode, setPreviewMode] = useState<SkyboModeId>('2.0');
+
+  const resolvedModes = SKYBO_MODES.map((m) => {
+    if (m.id === '1.0') {
+      return { ...m, name: siteConfig.mode1Title, summary: siteConfig.mode1Desc };
+    }
+    if (m.id === '2.0') {
+      return { ...m, name: siteConfig.mode2Title, summary: siteConfig.mode2Desc };
+    }
+    return { ...m, name: siteConfig.mode3Title, summary: siteConfig.mode3Desc };
+  });
+
   const selectedSample =
-    SKYBO_MODES.find((m) => m.id === previewMode) ?? SKYBO_MODES[1];
+    resolvedModes.find((m) => m.id === previewMode) ?? resolvedModes[1];
 
   return (
     <RevealSection id="modes" className="py-20 px-6 scroll-mt-24">
@@ -27,7 +40,7 @@ export function ModesSection({ activeMode, onSelectMode }: ModesSectionProps) {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-10">
-          {SKYBO_MODES.map((item) => {
+          {resolvedModes.map((item) => {
             const isCurrent = activeMode === item.id;
             return (
               <article
@@ -74,7 +87,7 @@ export function ModesSection({ activeMode, onSelectMode }: ModesSectionProps) {
               </p>
             </div>
             <div className="flex items-center gap-1 p-1 bg-[#1F1F1F] border border-[#313131] rounded-xl w-fit">
-              {SKYBO_MODES.map((m) => (
+              {resolvedModes.map((m) => (
                 <button
                   key={m.id}
                   type="button"

@@ -1,0 +1,236 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private Google authenticated user profile isolated by user UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth user UID matching document ID."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "User display name from Google profile."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 200,
+          "description": "Verified Google account email address (PII)."
+        },
+        "photoURL": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500,
+          "description": "Optional avatar URL from Google profile."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was last updated."
+        }
+      },
+      "required": ["uid", "displayName", "email", "createdAt", "updatedAt"]
+    },
+    "CustomSite": {
+      "title": "CustomSite",
+      "description": "User-customizable Skybo website configuration with zero PII.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Authenticated owner UID."
+        },
+        "brandName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Custom website brand name."
+        },
+        "heroKicker": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Top kicker line above hero headline."
+        },
+        "heroHeadlineLine1": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "First line of hero headline."
+        },
+        "heroHeadlineLine2": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Second line of hero headline."
+        },
+        "heroSubheadline": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 280,
+          "description": "Hero subheadline text."
+        },
+        "heroCtaLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "description": "Primary hero CTA button text."
+        },
+        "taglineText": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 220,
+          "description": "Word-by-word scroll reveal tagline copy."
+        },
+        "mode1Title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Display title for fast mode."
+        },
+        "mode1Desc": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "description": "Description for fast mode."
+        },
+        "mode2Title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Display title for balanced mode."
+        },
+        "mode2Desc": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "description": "Description for balanced mode."
+        },
+        "mode3Title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Display title for deep mode."
+        },
+        "mode3Desc": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "description": "Description for deep mode."
+        },
+        "footerNote": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Footer brand description."
+        },
+        "surfaceTone": {
+          "type": "string",
+          "enum": ["obsidian", "graphite", "warm"],
+          "description": "Selected flat dark background palette preset."
+        },
+        "isPublished": {
+          "type": "boolean",
+          "description": "Whether anyone with the link can view this customized website."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when site was first saved."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when site was last edited."
+        }
+      },
+      "required": [
+        "ownerId",
+        "brandName",
+        "heroKicker",
+        "heroHeadlineLine1",
+        "heroHeadlineLine2",
+        "heroSubheadline",
+        "heroCtaLabel",
+        "taglineText",
+        "mode1Title",
+        "mode1Desc",
+        "mode2Title",
+        "mode2Desc",
+        "mode3Title",
+        "mode3Desc",
+        "footerNote",
+        "surfaceTone",
+        "isPublished",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChatMessageRecord": {
+      "title": "ChatMessageRecord",
+      "description": "Saved user or model chat message belonging to a specific user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Authenticated owner UID."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user", "model"],
+          "description": "Message author role."
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16000,
+          "description": "Message text body."
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["1.0", "2.0", "3.0"],
+          "description": "Skybo mode used for this message."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when message was saved."
+        }
+      },
+      "required": ["ownerId", "role", "text", "mode", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private Google user profile document (owner-only read/write)."
+    },
+    "/users/{userId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessageRecord" },
+      "description": "Private saved chat history for an authenticated user."
+    },
+    "/sites/{siteId}": {
+      "schema": { "$ref": "#/entities/CustomSite" },
+      "description": "Customizable Skybo website configuration owned by siteId (owner UID)."
+    }
+  }
+}
